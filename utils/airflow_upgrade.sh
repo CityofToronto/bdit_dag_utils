@@ -1,3 +1,4 @@
+#!/bin/bash
 
 # ./airflow_setup.sh airflow_setup.ini
 # exit upon any error
@@ -92,10 +93,10 @@ setup_venv() {
         if [ ${overwrite_flag,,} == 'n' ]; then
             exit 1
         else
-            run_as_airflow rm -rf $AIRFLOW_VENV
+            rm -rf $AIRFLOW_VENV
         fi
     fi
-    run_as_airflow  python${PYTHON_VERSION} -m venv $AIRFLOW_VENV
+    run_as_airflow python${PYTHON_VERSION} -m venv $AIRFLOW_VENV
 }
 
 #migrate airflow database
@@ -184,10 +185,10 @@ if ! command -v python${PYTHON_VERSION} >/dev/null 2>&1; then
     exit 128
 fi
 # 2. proxy username & password for on-prem servers
-if [ ${USE_PROXY,,} == 'true' ]; then
+if [[ ${USE_PROXY,,} == 'True' ]]; then
     echo "Enter a Novell username and password to set up the proxy settings"
     read -p "Username:" proxy_username
-    read -sp "Password:" proxy_pass
+    read -rsp "Password:" proxy_pass
     echo
 fi
 
@@ -234,13 +235,16 @@ fi
 # 6. create/update the service files
 # We don't have anything in our service files that changes when we upgrade, since we use the same airflow home and airflow_venv locations.
 # Need to manually create new service files at this point during Airflow 3 upgrade as root.
-read -p "If you to update the service files at /etc/systemd/system/, do so now then enter Y to reload service files." update_services
-if [ ${update_services,,} == 'y' ]; then
+read -rp "(6/7) Have you updated the service files in /etc/systemd/system/ and want to reload systemd now? [Y/n] " update_services
+if [[ ${update_services,,} == 'Y' ]]; then
     if (check_os | grep -q 'rhel'); then
         pbrun systemctl daemon-reload
     elif (check_os | grep -q 'ubuntu'); then
         sudo systemctl daemon-reload
     fi
+    echo "Reloaded systemd service files."
+else
+    echo "Skipping systemd reload."
 fi
 
 # 7. restart Airflow services
