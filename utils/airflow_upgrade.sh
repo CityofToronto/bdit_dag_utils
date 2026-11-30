@@ -42,7 +42,7 @@ run_as_airflow() {
         [[ -e "$2/bin/activate" ]] && source "$2/bin/activate"
         shift 2
         "$@"
-    ' _ "$ENV_FILE" "$AIRFLOW_VENV" "$@"
+    ' _ "$OLD_ENV_FILE" "$AIRFLOW_VENV" "$@"
 }
 
 backup_airflow() {
@@ -123,16 +123,16 @@ setup_airflow() {
 
 setup_airflow_env() {
     if [[ -f "${INPUT_ENV_FILE}" ]]; then
-        if [[ -f "${ENV_FILE}" ]]; then
-            read -p "Do you want to overwrite the environment variable file ${ENV_FILE}? [Y/n]" overwrite_flag
+        if [[ -f "${OLD_ENV_FILE}" ]]; then
+            read -p "Do you want to overwrite the environment variable file ${OLD_ENV_FILE}? [Y/n]" overwrite_flag
             if [ ${overwrite_flag,,} == 'y' ]; then
-                cp2 "${INPUT_ENV_FILE}" "${ENV_FILE}"
+                cp2 "${INPUT_ENV_FILE}" "${OLD_ENV_FILE}"
             fi
         else
-            cp2 "${INPUT_ENV_FILE}" "${ENV_FILE}"
+            cp2 "${INPUT_ENV_FILE}" "${OLD_ENV_FILE}"
         fi
-        chmod 777 $ENV_FILE
-        set -a; source $ENV_FILE; set +a
+        chmod 777 $OLD_ENV_FILE
+        set -a; source $OLD_ENV_FILE; set +a
     else
         echo "The environment variable file ${INPUT_ENV_FILE} doesn't exist"
         exit 1
