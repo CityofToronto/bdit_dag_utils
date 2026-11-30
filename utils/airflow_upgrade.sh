@@ -111,12 +111,13 @@ setup_airflow() {
     echo "Installing Airflow ${AIRFLOW_VERSION} on ${PYTHON_VERSION}..."
     CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-no-providers-${PYTHON_VERSION}.txt"
     if [ $ON_PREM_SERVER == 'True' ]; then
-        python3 -m pip install --proxy=http://$proxy_username:$proxy_pass@proxy.toronto.ca:8080 --upgrade pip
-        python3 -m pip install --proxy=http://$proxy_username:$proxy_pass@proxy.toronto.ca:8080 "apache-airflow[${AIRFLOW_EXTRAS}]==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
-        echo 'Successfully installed Airflow '`airflow version`
+        python -m pip install --proxy=http://$proxy_username:$proxy_pass@proxy.toronto.ca:8080 --upgrade pip
+        python -m pip install --proxy=http://$proxy_username:$proxy_pass@proxy.toronto.ca:8080 --no-cache-dir pip-tools
+        pip-sync ${REQUIREMENTS}
     else
-        run_as_airflow python3 -m pip install --upgrade pip
-        echo "Now proceed to sync with requirements.txt in data_scripts."
+        run_as_airflow python -m pip install --upgrade pip
+        run_as_airflow python -m pip install --no-cache-dir pip-tools
+        run_as_airflow pip-sync ${REQUIREMENTS}
     fi
     echo "Successfully installed Airflow ${AIRFLOW_VERSION}"
 }
