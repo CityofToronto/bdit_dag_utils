@@ -3,8 +3,16 @@
 # exit upon any error
 set -e
 
-# copy file $1 to $2 if $1 exists
-cp2() { [[ -e $1 ]] && cp $1 $2; }
+# copy file $1 to $2 if $1 exists and isn't already the same file as $2
+cp2() {
+    if [[ ! -e $1 ]]; then
+        return 0
+    elif [[ -e $2 && $1 -ef $2 ]]; then
+        echo "$1 is already in place, skipping copy."
+    else
+        cp "$1" "$2"
+    fi
+}
 
 #
 check_os() { cat /etc/os-release | grep '^ID=.*' | cut -d= -f2; }
