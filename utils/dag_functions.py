@@ -137,12 +137,9 @@ def task_fail_slack_alert(
             ['\n> '.join(item) if isinstance(item, (list, tuple)) else str(item) for item in extra_msg_str]
         )
     
-    if extra_msg_str != "":
-        slack_msg = slack_msg + extra_msg_str
-
     send_slack_msg(
         context=context,
-        msg=extra_msg,
+        msg=extra_msg_str,
         attachments=attachments,
         use_proxy=use_proxy,
         channel=channel,
