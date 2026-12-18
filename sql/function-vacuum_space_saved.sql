@@ -16,7 +16,7 @@ WITH disk_space AS (
 )
 
 SELECT
-    'Space saved due to VACUUM: ' || pg_size_pretty(disk_space - vacuum_space_saved.previous_size)
+    'Space saved due to VACUUM: ' || pg_size_pretty(vacuum_space_saved.previous_size - disk_space)
     || ' (Of ' || pg_size_pretty(vacuum_space_saved.previous_size) || ')'
 FROM disk_space;
 
