@@ -51,7 +51,7 @@ def create_vacuum_dag(dag_id, dag_conn_id, server, default_args):
     
     BASH_ENV = {
         'HOST': f'{{{{ conn.{dag_conn_id}.host }}}}',
-        'DB': f'{{{{ conn.{dag_conn_id}.database }}}}',
+        'DB': f'{{{{ conn.{dag_conn_id}.schema }}}}',
         'LOGIN': f'{{{{ conn.{dag_conn_id}.login }}}}',
         'PGPASSWORD': f'{{{{ conn.{dag_conn_id}.password }}}}',
     }
@@ -83,11 +83,11 @@ def create_vacuum_dag(dag_id, dag_conn_id, server, default_args):
         def notify_user(filepath: str):
             context = get_current_context()
             conn = BaseHook.get_connection(dag_conn_id)
-            admin_user = 'dbadmin' if conn.database == 'bigdata' else 'postgres'
+            admin_user = 'dbadmin' if conn.schema == 'bigdata' else 'postgres'
             msg = (
                 f"Monthly vacuum queries have been generated on `{server}`.\n"
                 f"Please review and run them with:\n"
-                f"`nohup psql -d {conn.database} -U {admin_user} -h {conn.host} -f {filepath}`"
+                f"`nohup psql -d {conn.schema} -U {admin_user} -h {conn.host} -f {filepath}`"
             )
             send_slack_msg(
                 context=context,
