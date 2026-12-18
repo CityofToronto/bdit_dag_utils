@@ -51,6 +51,7 @@ def create_vacuum_dag(dag_id, dag_conn_id, server, default_args):
     
     BASH_ENV = {
         'HOST': f'{{{{ conn.{dag_conn_id}.host }}}}',
+        'DB': f'{{{{ conn.{dag_conn_id}.database }}}}',
         'LOGIN': f'{{{{ conn.{dag_conn_id}.login }}}}',
         'PGPASSWORD': f'{{{{ conn.{dag_conn_id}.password }}}}',
     }
@@ -72,7 +73,7 @@ def create_vacuum_dag(dag_id, dag_conn_id, server, default_args):
             return f'''
                 set -euo pipefail
                 filename="/data/airflow/dag_output/vacuum_queries_$(date +%Y%m%d_%H%M%S).sql"
-                /usr/bin/psql -h $HOST -d bigdata -U $LOGIN \
+                /usr/bin/psql -h $HOST -d $DB -U $LOGIN \
                     -c "SELECT dbadmin.monthly_vacuum_queries('{mnth}');" \
                     --tuples-only -o "$filename"
                 echo "$filename"
@@ -82,10 +83,11 @@ def create_vacuum_dag(dag_id, dag_conn_id, server, default_args):
         def notify_user(filepath: str):
             context = get_current_context()
             conn = BaseHook.get_connection(dag_conn_id)
+            admin_user = 'dbadmin' if conn.database == 'bigdata' else 'postgres'
             msg = (
                 f"Monthly vacuum queries have been generated on `{server}`.\n"
                 f"Please review and run them with:\n"
-                f"`nohup psql -d bigdata -U dbadmin -h {conn.host} -f {filepath}`"
+                f"`nohup psql -d {conn.database} -U {admin_user} -h {conn.host} -f {filepath}`"
             )
             send_slack_msg(
                 context=context,
