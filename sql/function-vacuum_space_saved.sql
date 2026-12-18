@@ -25,5 +25,14 @@ $$ LANGUAGE sql;
 --Example
 --SELECT dbadmin.vacuum_space_saved('2026-01-01', 127779559424)
 
-ALTER FUNCTION dbadmin.vacuum_space_saved OWNER TO dbadmin;
+DO $$
+BEGIN
+IF current_database() = 'bigdata' THEN
+    ALTER FUNCTION dbadmin.vacuum_space_saved OWNER TO dbadmin;
+ELSIF current_database() = 'ptc' THEN
+    ALTER FUNCTION dbadmin.vacuum_space_saved OWNER TO postgres;
+END IF;
+END
+$$;
+
 GRANT EXECUTE ON FUNCTION dbadmin.vacuum_space_saved TO ref_bot;

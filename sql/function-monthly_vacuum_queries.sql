@@ -26,5 +26,14 @@ $$ LANGUAGE sql;
 --Example
 --SELECT dbadmin.monthly_vacuum_queries('2026-01-01')
 
-ALTER FUNCTION dbadmin.monthly_vacuum_queries OWNER TO dbadmin;
+DO $$
+BEGIN
+IF current_database() = 'bigdata' THEN
+    ALTER FUNCTION dbadmin.monthly_vacuum_queries OWNER TO dbadmin;
+ELSIF current_database() = 'ptc' THEN
+    ALTER FUNCTION dbadmin.monthly_vacuum_queries OWNER TO postgres;
+END IF;
+END
+$$;
+
 GRANT EXECUTE ON FUNCTION dbadmin.monthly_vacuum_queries TO ref_bot;
