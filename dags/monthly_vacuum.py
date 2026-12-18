@@ -35,9 +35,6 @@ elif HOST == 'morbius':
     deployments = {
         'morbius': {
             "conn_id": "ref_bot_morbius"
-        },
-        'sirius': {
-            "conn_id": "ref_bot_sirius"
         }
     }
 else: #EC2
