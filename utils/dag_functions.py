@@ -360,6 +360,43 @@ def check_not_empty(context: dict, conn_id:str, table:str) -> None:
 
         raise AirflowFailException(e)
 
+def get_connection(path=None, conn_id=None, heading="DBSETTINGS"):
+    """
+    Return a PostgreSQL connection using either an Airflow connection
+    or a local configuration file.
 
+    Airflow is preferred when conn_id is provided. If the Airflow
+    connection is not found, fall back to the configuration file.
 
+    The returned connection has autocommit enabled.
+    """
+    from configparser import ConfigParser
+    from psycopg import connect
+    conn = None
+    if conn_id is not None:
+        try:
+            from airflow.exceptions import AirflowNotFoundException
+            from airflow.providers.postgres.hooks.postgres import PostgresHook
+            conn = PostgresHook(postgres_conn_id=conn_id).get_conn()
+        except (ImportError, AirflowNotFoundException):
+            pass
+            
+    if conn is None:
+        if path is None:
+            raise ValueError(
+                "A configuration file path is required when "
+                "an Airflow connection is unavailable."
+            )
+        config = ConfigParser()
+        if not config.read(path):
+            raise FileNotFoundError(
+                f"Configuration file not found: {path}"
+            )
+        if not config.has_section(heading):
+            raise ValueError(
+                f"Section '{heading}' not found in {path}"
+            )
+        conn = connect(**config[heading])
 
+    conn.autocommit = True
+    return conn
